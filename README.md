@@ -5,7 +5,6 @@ This repository contains my study materials, practice exercises, and notes for t
 ## Purpose
 
 - **Study Resource**: Organized notes, practice exercises, and labs structured by CKA exam domains
-- **Portfolio Piece**: Demonstrates practical Kubernetes knowledge through working examples and documentation
 
 ## Exam Domains
 
