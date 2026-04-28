@@ -39,6 +39,19 @@ Each domain directory contains:
 - `resources/` - Curated links and reference materials
 - `example-questions/` - Practice exam questions and solutions
 
+## Tools
+
+Labs and exercises in this repo are designed to run locally on macOS using Docker — no VMs or cloud account required.
+
+| Tool | Purpose | Install |
+|------|---------|---------|
+| [kind](https://kind.sigs.k8s.io/) | Local multi-node Kubernetes clusters via Docker | `brew install kind` |
+| [kubectl](https://kubernetes.io/docs/tasks/tools/) | Kubernetes CLI | `brew install kubectl` |
+| [helm](https://helm.sh/) | Kubernetes package manager | `brew install helm` |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Container runtime (required by kind) | Download from docker.com |
+
+> The CKA exam uses real clusters. kind replicates the same components (kube-apiserver, etcd, etc.) locally, so everything you practice here translates directly — except the kubeadm init/join ceremony itself.
+
 ## Study Approach
 
 1. **Read notes** in each domain to understand core concepts
