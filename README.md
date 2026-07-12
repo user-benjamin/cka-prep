@@ -23,7 +23,7 @@ This repository is organized by the official CKA exam domains:
 |--------|--------|--------------|
 | Cluster Architecture | 🟡 In Progress | 2026-07-11 |
 | Installation | 🟡 In Progress | 2026-07-11 |
-| Workloads & Scheduling | ⚪ Not Started | - |
+| Workloads & Scheduling | 🟡 In Progress | 2026-07-11 |
 | Services & Networking | ⚪ Not Started | - |
 | Storage | ⚪ Not Started | - |
 | Troubleshooting | ⚪ Not Started | - |
