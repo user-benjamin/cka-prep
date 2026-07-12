@@ -50,10 +50,60 @@ Everything ending in `.conf` is a **kubeconfig** — cluster + credentials for o
 | `kubelet.conf` | Kubeconfig the kubelet **on this node** uses to auth to the apiserver. Identity is `system:node:<node-name>` in the `system:nodes` group (Node authorization mode). |
 | `controller-manager.conf` | Kubeconfig for `kube-controller-manager`, identity `system:kube-controller-manager`. |
 | `scheduler.conf` | Kubeconfig for `kube-scheduler`, identity `system:kube-scheduler`. |
-| `manifests/` | Static pod YAMLs (`kube-apiserver.yaml`, `etcd.yaml`, `kube-scheduler.yaml`, `kube-controller-manager.yaml`). The kubelet watches this path directly (`--pod-manifest-path`) and runs whatever's in here without going through the scheduler or apiserver — how the control plane bootstraps itself before an apiserver exists. |
-| `pki/` | The cluster CA plus all leaf certs/keys (apiserver, etcd, front-proxy, etc). |
+| `manifests/` | Static pod YAMLs — see below. |
+| `pki/` | Cluster CA and leaf certs/keys — see below. |
 
 Note: `kube-apiserver` has **no** `.conf` file of its own — it doesn't need one, since it *is* the thing every other component authenticates to. It only reads from `pki/` and its static pod manifest.
+
+### `manifests/` — Static Pod Definitions
+
+```
+root@control-plane:/etc/kubernetes/manifests# ls
+etcd.yaml  kube-apiserver.yaml  kube-controller-manager.yaml  kube-scheduler.yaml
+```
+
+Four files, one per control plane component. Each is a plain Pod spec (no Deployment/ReplicaSet involved) that the **kubelet itself** watches and runs directly — this is the `--pod-manifest-path` flag on kubelet, defaulting to this directory. Static pods are how the control plane bootstraps: the kubelet can start the apiserver before the apiserver exists to schedule anything.
+
+Key properties that make these different from normal pods:
+- **The kubelet owns them, not the scheduler or apiserver.** Editing a file here and saving it is enough to trigger a restart — no `kubectl apply`, no `kubectl delete pod`. Confirmed hands-on in [06-troubleshooting/practice/01-static-pod-manifest-recovery.md](../06-troubleshooting/practice/01-static-pod-manifest-recovery.md).
+- **They still show up in `kubectl get pods -n kube-system`** as read-only "mirror pods" (named `<component>-<node-name>`) so you can `describe`/`logs` them normally — but you can't edit or delete them through the API, only through the file.
+- Each manifest's `command:` args are the actual source of truth for that component's flags — e.g. `--advertise-address`, `--etcd-servers`, `--service-cluster-ip-range` on `kube-apiserver.yaml`.
+- `kube-proxy` and CNI pods (kindnet, Calico, etc.) are **not** here — those are DaemonSets managed normally through the apiserver, not static pods.
+
+### `pki/` — Certificate Authority and Certs
+
+```
+root@control-plane:/etc/kubernetes/pki# ls
+apiserver-etcd-client.crt   apiserver.crt   front-proxy-ca.crt      sa.key
+apiserver-etcd-client.key   apiserver.key   front-proxy-ca.key      sa.pub
+apiserver-kubelet-client.crt ca.crt         front-proxy-client.crt
+apiserver-kubelet-client.key ca.key         front-proxy-client.key
+etcd/
+```
+
+Two logical groups:
+
+**Cluster-level CA and its leaf certs:**
+| File | Purpose |
+|------|---------|
+| `ca.crt` / `ca.key` | The root CA for the whole cluster. Signs every other cert here except etcd's own CA. This is what `--discovery-token-ca-cert-hash` (see [07-kubeadm-tokens-join.md](practice/07-kubeadm-tokens-join.md)) is a hash of. |
+| `apiserver.crt` / `.key` | The apiserver's server cert — what clients (kubectl, kubelet, etc.) validate when connecting to it. SANs cover the service IP, node IP, `kubernetes.default.svc`, etc. |
+| `apiserver-kubelet-client.crt` / `.key` | Client cert the apiserver uses when it calls back **into** kubelets (e.g. for `kubectl exec`/`logs`). |
+| `apiserver-etcd-client.crt` / `.key` | Client cert the apiserver uses to authenticate to etcd. |
+| `front-proxy-ca.crt` / `.key`, `front-proxy-client.crt` / `.key` | Separate CA/cert pair for the aggregation layer (extension API servers, e.g. `metrics-server`) — kept isolated from the main CA so a compromised aggregated API can't impersonate cluster identities. |
+| `sa.key` / `sa.pub` | Not an x509 cert pair — an RSA keypair used to **sign and verify ServiceAccount tokens**. `sa.key` signs tokens (controller-manager), `sa.pub` verifies them (apiserver). |
+
+**`etcd/` subdirectory — etcd has its own, separate CA:**
+```
+root@control-plane:/etc/kubernetes/pki/etcd# ls
+ca.crt  ca.key  healthcheck-client.crt  healthcheck-client.key  peer.crt  peer.key  server.crt  server.key
+```
+| File | Purpose |
+|------|---------|
+| `ca.crt` / `.key` | etcd's own CA — intentionally separate from the cluster `ca.crt` above, since etcd is a distinct trust domain. |
+| `server.crt` / `.key` | etcd's server cert — used in the `--cert-file`/`--key-file` flags you pass to `etcdctl` for backup/restore (see [06-certificate-management.md](practice/06-certificate-management.md)). |
+| `peer.crt` / `.key` | Used for etcd-to-etcd traffic in a multi-member cluster (replication, leader election). Present even on a single-node cluster because etcd doesn't know in advance it won't gain peers. |
+| `healthcheck-client.crt` / `.key` | Client cert the kubelet's liveness probe on the etcd static pod uses to hit etcd's health endpoint. |
 
 ## Commands
 
