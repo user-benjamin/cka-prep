@@ -25,7 +25,7 @@ This repository is organized by the official CKA exam domains:
 | Installation | 🟡 In Progress | 2026-07-11 |
 | Workloads & Scheduling | 🟡 In Progress | 2026-07-11 |
 | Services & Networking | 🟡 In Progress | 2026-07-11 |
-| Storage | ⚪ Not Started | - |
+| Storage | 🟡 In Progress | 2026-07-11 |
 | Troubleshooting | ⚪ Not Started | - |
 | Cluster Maintenance | ⚪ Not Started | - |
 
