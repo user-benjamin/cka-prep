@@ -144,4 +144,4 @@ kubectl delete namespace gw-lab
 - Gateway API is **CRD-based** — if `kubectl get gateway` errors with "resource not found," the CRDs aren't installed.
 - When an HTTPRoute isn't routing, check its **status conditions** (`Accepted`, `ResolvedRefs`) — they explain misattachment or a bad backend ref, unlike Ingress which is more opaque.
 - Path match uses `path: { type: PathPrefix, value: /x }` (note: `PathPrefix`, not Ingress's `Prefix`).
-- It coexists with Ingress ([practice/03](./practice/03-ingress.md)) — know both; the exam may test either.
+- It coexists with Ingress ([practice/03](./03-ingress.md)) — know both; the exam may test either.

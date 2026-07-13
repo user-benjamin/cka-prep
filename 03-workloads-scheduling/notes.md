@@ -7,6 +7,7 @@
 - Use ConfigMaps and Secrets to configure applications
 - Understand how resource requests/limits affect Pod scheduling
 - Control placement with nodeSelector, affinity, taints/tolerations, and topology spread
+- Configure workload autoscaling with the HorizontalPodAutoscaler
 
 > Unlike domains 01–02, almost everything here runs as plain `kubectl` against the kind cluster — no exec-into-the-control-plane needed. That makes this domain the best one for building raw kubectl speed, which is what the exam clock rewards. Every exercise in [practice/](./practice/) is fully runnable in kind.
 
@@ -190,6 +191,21 @@ Secrets are only base64-encoded, not encrypted at rest by default. Hands-on: [pr
 - **Init containers** run to completion, in order, before app containers start — use for setup/waiting on a dependency.
 - **Sidecars** (modern form: an init container with `restartPolicy: Always`) run alongside the app for the pod's lifetime.
 - **Probes**: `livenessProbe` (restart if failing), `readinessProbe` (remove from Service endpoints if failing), `startupProbe` (protect slow-starting apps). Hands-on: [practice/07](./practice/07-multi-container-init-probes.md).
+
+## Workload Autoscaling (HPA)
+
+The **HorizontalPodAutoscaler** adjusts a Deployment's replica count based on observed metrics — most commonly CPU utilization, computed as `actual usage / requested CPU` averaged across pods. Two hard prerequisites, and both fail silently as `<unknown>` targets:
+
+1. **metrics-server** must be installed (kind doesn't ship it — and on kind it needs `--kubelet-insecure-tls`).
+2. Target pods must have **CPU requests** set — utilization is a percentage *of the request*.
+
+```bash
+kubectl autoscale deployment web --cpu-percent=50 --min=2 --max=10
+kubectl get hpa                    # TARGETS column: current%/target%
+kubectl describe hpa web           # scaling Events + conditions
+```
+
+Scale-up reacts within ~a minute; scale-down waits out a **5-minute stabilization window** by default (don't mistake the wait for a broken HPA). The declarative form is `autoscaling/v2` with a `metrics:` list. VPA (adjusts requests, not replicas) and Cluster Autoscaler (adds nodes) are related but distinct — know them conceptually. Hands-on, including the metrics-server install: [practice/08](./practice/08-hpa-autoscaling.md).
 
 ## Commands
 

@@ -7,6 +7,7 @@
 - Bootstrap a cluster with `kubeadm init` and join nodes with `kubeadm join`
 - Install a CNI plugin and understand why the cluster isn't `Ready` without one
 - Perform a version-skew-safe cluster upgrade
+- Use Helm and Kustomize to install cluster components
 
 > **kind caveat**: kind runs `kubeadm init`/`join` *internally* — you never invoke them yourself. So the init/join *ceremony* below is study-only in this repo (see the walkthrough section). Everything else — containerd config, the cgroup driver gotcha, `kubeadm config` inspection, image pulling, CNI, and upgrades — you can practice hands-on inside the kind nodes. The exercises in [practice/](./practice/) do exactly that.
 
@@ -162,6 +163,34 @@ kubectl uncordon <worker>
 > `kubeadm upgrade apply` = control plane. `kubeadm upgrade node` = every other node (and secondary control planes). Mixing these up is a classic mistake.
 
 Hands-on inspection of the upgrade tooling (without a full apt upgrade, which kind images don't ship) is in [practice/04](./practice/04-cluster-upgrade.md).
+
+## Helm & Kustomize (install cluster components)
+
+Explicitly in the current curriculum, and fully practicable on kind: [practice/05](./practice/05-helm-kustomize.md).
+
+**Helm** — package manager. A *chart* (templated manifests) from a *repo*, installed as a *release*, parameterized by *values*:
+
+```bash
+helm repo add <name> <url> && helm repo update
+helm search repo <term>
+helm show values <repo>/<chart>          # discover the tunable keys
+helm install <release> <repo>/<chart> -n <ns> --set key=val [-f values.yaml]
+helm list -A                             # find releases in any namespace
+helm upgrade <release> <chart> --reuse-values --set key=val
+helm history <release> && helm rollback <release> <revision>
+helm uninstall <release>
+helm template <release> <chart>          # render manifests without installing
+```
+
+> `--set` values do **not** persist across upgrades unless repeated or `--reuse-values` is passed.
+
+**Kustomize** — built into kubectl, no install. A common `base` plus per-environment `overlays` that patch it (`namePrefix`, `namespace`, `replicas`, `images`, `patches`):
+
+```bash
+kubectl kustomize <dir>      # render (the dir must contain kustomization.yaml)
+kubectl apply -k <dir>       # render + apply
+kubectl delete -k <dir>
+```
 
 ## Commands
 

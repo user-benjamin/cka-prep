@@ -5,6 +5,7 @@
 - Understand Kubernetes architecture components
 - Know how to install and configure a multi-node cluster
 - Understand cluster upgrade and maintenance procedures
+- Understand CRDs and the operator pattern
 
 ## Architecture Components
 
@@ -104,6 +105,20 @@ ca.crt  ca.key  healthcheck-client.crt  healthcheck-client.key  peer.crt  peer.k
 | `server.crt` / `.key` | etcd's server cert — used in the `--cert-file`/`--key-file` flags you pass to `etcdctl` for backup/restore (see [06-certificate-management.md](practice/06-certificate-management.md)). |
 | `peer.crt` / `.key` | Used for etcd-to-etcd traffic in a multi-member cluster (replication, leader election). Present even on a single-node cluster because etcd doesn't know in advance it won't gain peers. |
 | `healthcheck-client.crt` / `.key` | Client cert the kubelet's liveness probe on the etcd static pod uses to hit etcd's health endpoint. |
+
+## CRDs & Operators
+
+A **CustomResourceDefinition** teaches the apiserver a new resource type — after applying one, `kubectl get/explain/api-resources` all work on the custom kind, and instances are stored in etcd like any built-in. But a CRD alone is inert data: the thing that *acts* on custom resources is a **controller** (a reconcile loop driving actual state toward the object's spec), and a controller shipped together with its CRDs is an **operator**.
+
+Key facts for the exam:
+
+- CRD metadata name must be `<plural>.<group>` (e.g. `backups.ops.example.com`) or the apply is rejected.
+- `versions[]` entries carry `served` (available via API) and `storage` (exactly one version is what etcd stores).
+- `scope` is `Namespaced` or `Cluster`.
+- Deleting a CRD **cascades** — all custom resources of that type go with it.
+- `kubectl explain <kind> --recursive` works on any installed CRD — in-exam docs for unfamiliar operator resources.
+
+Hands-on (write a CRD, then install cert-manager and watch its reconcile loop): [practice/08](./practice/08-crds-operators.md).
 
 ## Commands
 

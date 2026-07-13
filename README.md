@@ -26,7 +26,7 @@ This repository is organized by the official CKA exam domains:
 | Workloads & Scheduling | 🟡 In Progress | 2026-07-11 |
 | Services & Networking | 🟡 In Progress | 2026-07-11 |
 | Storage | 🟡 In Progress | 2026-07-11 |
-| Troubleshooting | ⚪ Not Started | - |
+| Troubleshooting | 🟡 In Progress | 2026-07-11 |
 | Cluster Maintenance | ⚪ Not Started | - |
 
 ## Directory Structure
@@ -34,9 +34,8 @@ This repository is organized by the official CKA exam domains:
 Each domain directory contains:
 - `notes.md` - Comprehensive notes on concepts and commands
 - `practice/` - Individual practice exercises and manifests
-- `labs/` - End-to-end lab scenarios
-- `resources/` - Curated links and reference materials
 - `example-questions/` - Practice exam questions and solutions
+- `labs/` - End-to-end lab scenarios (where applicable)
 
 ## Tools
 
@@ -57,7 +56,7 @@ Labs and exercises in this repo are designed to run locally on macOS using Docke
 2. **Complete practice exercises** to build muscle memory with kubectl commands
 3. **Work through labs** to apply knowledge in realistic scenarios
 4. **Test yourself** with example questions
-5. **Review resources** for official documentation and additional learning
+5. **Review the resources** linked below for official documentation and additional learning
 
 ## Key Commands Reference
 
