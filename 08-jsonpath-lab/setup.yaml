@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jsonpath-lab
+  labels:
+    purpose: practice
+    lab: "true"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-server
+  namespace: jsonpath-lab
+  labels:
+    app: nginx
+    tier: frontend
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.21
+    ports:
+    - containerPort: 80
+  - name: sidecar
+    image: busybox
+    command: ["sh", "-c", "while true; do sleep 30; done"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db-server
+  namespace: jsonpath-lab
+  labels:
+    app: postgres
+    tier: backend
+spec:
+  containers:
+  - name: postgres
+    image: postgres:14
+    env:
+    - name: POSTGRES_PASSWORD
+      value: "password"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-service
+  namespace: jsonpath-lab
+spec:
+  selector:
+    app: nginx
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db-service
+  namespace: jsonpath-lab
+spec:
+  selector:
+    app: postgres
+  ports:
+  - protocol: TCP
+    port: 5432
+    targetPort: 5432
+  type: NodePort
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-deployment
+  namespace: jsonpath-lab
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+    spec:
+      containers:
+      - name: auth-app
+        image: redis:6
+        resources:
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: jsonpath-lab
+data:
+  config.json: |
+    {
+      "key": "value",
+      "debug": "true"
+    }
+  ui.properties: "color=blue"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secret
+  namespace: jsonpath-lab
+type: Opaque
+data:
+  username: YWRtaW4= # admin
+  password: cGFzc3dvcmQ= # password

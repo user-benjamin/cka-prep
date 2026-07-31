@@ -16,6 +16,7 @@ This repository is organized by the official CKA exam domains:
 4. [Storage](./05-storage/) (10%)
 5. [Troubleshooting](./06-troubleshooting/) (30%)
 6. [Cluster Maintenance](./07-cluster-maintenance/) (Optional/Additional)
+7. [JSONPath Practice Lab](./08-jsonpath-lab/) (Cross-domain Skill)
 
 ## Study Progress
 
@@ -28,6 +29,7 @@ This repository is organized by the official CKA exam domains:
 | Storage | 🟡 In Progress | 2026-07-11 |
 | Troubleshooting | 🟡 In Progress | 2026-07-11 |
 | Cluster Maintenance | ⚪ Not Started | - |
+| JSONPath Lab | 🟢 Completed | 2026-07-31 |
 
 ## Directory Structure
 
